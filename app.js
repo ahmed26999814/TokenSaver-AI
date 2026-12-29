@@ -1,6 +1,7 @@
 /* Local, conservative suggestions. Repeated lines are recoverable exactly. */
 window.suggest = text => {
- if(text.length>50000)return text;
+ if($('mode').value==='chat')return TokenSaverChat.concise(text);
+ if($('mode').value==='manual'||text.length>50000)return text;
  const lines=text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g)||[];
  const runs=[];
  for(const line of lines){const last=runs[runs.length-1];if(last&&last[0]===line)last[1]++;else runs.push([line,1])}
@@ -31,8 +32,8 @@ $('install').onclick=async()=>{
 if(matchMedia('(display-mode: standalone)').matches)$('install').hidden=true;
 $('theme').onclick=()=>document.body.classList.toggle('dark');
 const dictionary={
- en:['Choose your assistant','Activate with','Install on phone','Compare texts','Share result','Record savings','Recorded savings','Download skill','Open assistant','Copy fallback instructions','Review the result before sending. Edit either text.'],
- fr:['Choisissez votre assistant','Activer avec','Installer sur mobile','Comparer les textes','Partager le résultat','Enregistrer l’économie','Économies enregistrées','Télécharger la compétence','Ouvrir l’assistant','Copier les instructions','Vérifiez le texte avant de l’envoyer.']
+ en:['Choose your assistant','Copy and open','Install on phone','Compare texts','Share result','Record savings','Recorded savings','Download skill','Open assistant','Copy instructions again','Review the result before sending. Edit either text.'],
+ fr:['Choisissez votre assistant','Copier et ouvrir','Installer sur mobile','Comparer les textes','Partager le résultat','Enregistrer l’économie','Économies enregistrées','Télécharger la compétence','Ouvrir l’assistant','Recopier les instructions','Vérifiez le texte avant de l’envoyer.']
 };
 const elements=[document.querySelector('h1'),$('gpt').querySelector('span'),$('install'),document.querySelector('section h2'),$('share'),$('save'),$('statsTitle'),$('skillDownload'),$('openSetup'),$('fallback'),$('review')];
 const originals=elements.map(el=>el.innerHTML),claudeOriginal=$('claude').querySelector('span').innerHTML;
@@ -41,6 +42,8 @@ $('lang').onchange=()=>{
  elements.forEach((el,i)=>{if(d)el.textContent=d[i]+(i===1?' ChatGPT':'');else el.innerHTML=originals[i]});
  if(d)$('claude').querySelector('span').textContent=d[1]+' Claude';else $('claude').querySelector('span').innerHTML=claudeOriginal;
 };
+$('mode').onchange=()=>{auto=$('mode').value!=='manual';custom();if(auto)b.value=window.suggest(a.value);count()};
+$('handoff').onclick=async()=>{try{await navigator.clipboard.writeText(TokenSaverChat.handoff);$('handoffStatus').textContent='تم النسخ. أرسله في المحادثة الطويلة.'}catch{$('handoffStatus').textContent=TokenSaverChat.handoff}};
 const shared=$('sharedInput');if(shared){a.value=shared.value;shared.remove();custom();b.value=window.suggest(a.value);count()}
 drawStats();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

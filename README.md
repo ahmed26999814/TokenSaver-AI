@@ -6,7 +6,7 @@
 
 ## من الهاتف
 
-1. افتح [صفحة الإعداد](https://ahmed26999814.github.io/TokenSaver-AI/) واضغط **نسخ لـ ChatGPT** أو **نسخ لـ Claude**.
+1. افتح [صفحة الإعداد](https://ahmed26999814.github.io/TokenSaver-AI/) واضغط **نسخ وفتح ChatGPT** أو **نسخ وفتح Claude**.
 2. أضف النص إلى تعليمات حسابك واحفظه مرة واحدة. سيظهر مكان اللصق تحت الزرين. احتفظ بتعليماتك القديمة.
 
 النص يوجّه أسلوب الرد. لا يثبّت برامج ولا يغيّر حدود الاشتراك. لإلغائه احذف الفقرة التي أضفتها. إذا منع المتصفح النسخ الآلي فانسخ النص المحدّد يدويًا.
@@ -60,7 +60,7 @@ Use Python 3.9+ from the project root. The examples above use Bash. Replace samp
 
 ## TokenSaver AI — تحديث الضغط والتثبيت
 
-- افتح الموقع، اختر ChatGPT أو Claude، ثم نزّل المهارة إن كان حسابك يدعمها. التعليمات المختصرة خيار احتياطي. لا يفعّل الموقع إعدادات حسابك من تلقاء نفسه.
+- افتح الموقع، اختر ChatGPT أو Claude، واحفظ التعليمات المختصرة مرة واحدة في إعدادات الحساب. مهارة البرمجة اختيارية. لا يفعّل الموقع إعدادات حسابك من تلقاء نفسه.
 - ثبّت التطبيق من قائمة المتصفح. في بعض أجهزة Android يمكن إرسال النص إليه من قائمة المشاركة بعد التثبيت. بعد الضغط استخدم زر المشاركة لإرساله إلى المساعد. النص لا يُرسل إلى خادم الأداة. يدعم محرك العد العمل دون اتصال بعد تحميله.
 - سجّل المقارنات بإرادتك. يحفظ الموقع مجموع الفرق والتاريخ فقط على الجهاز، دون حفظ النص. الأعداد بترميز OpenAI o200k_base، وقد تختلف في النماذج الأخرى.
 - إعدادات الواجهة الأساسية بالعربية والإنجليزية والفرنسية. تعليمات الإعداد وبعض الرسائل التفصيلية بالعربية.
@@ -93,3 +93,20 @@ Install the PWA from your browser, optionally share text to it on supported Andr
 - [OpenAI Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) — eligibility varies.
 - [Claude Skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude) — platform-specific installation.
 - [Web Share Target](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/share_target) — device/browser compatibility varies.
+
+## تحديث المحادثات اليومية
+
+الزر الرئيسي ينسخ تعليمات من 40 توكنًا (مقابل 78 سابقًا) ويحاول فتح المساعد في تبويب جديد. إذا منع المتصفح النسخ أو فتح التبويب، يتوفر رابط وطريقة نسخ يدوية. **احفظ التعليمات مرة واحدة في إعدادات حسابك**؛ لا يمكن لموقع خارجي حفظ الإعداد تلقائيًا. تعليمات ChatGPT المخصصة متوفرة لجميع الخطط وفق [الدليل الرسمي](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions). [Claude personalization](https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features) يوضح تعليمات الحساب. قد لا تُطبق في المحادثات غير المخصصة أو بعض المساحات.
+
+وضع المحادثة يزيل عبارات مجاملة محددة عند بداية الطلب ونهايته، ويترك النصوص المقتبسة ومتعددة الأسطر والبيانات المنظمة دون تغيير. راجع الاقتراح قبل استخدامه. زر متابعة المحادثة الطويلة ينسخ طلب ملخص يحفظ الحقائق والقيود والأرقام ومراجع المصادر؛ تكلفته وفائدته الفعلية تختلفان حسب طول المحادثة ولا يجري النقل تلقائيًا.
+
+```bash
+node test_chat.js
+python3 chat-benchmark.py
+```
+
+قياس المدخلات فقط (o200k_base): 150 عينة مصطنعة، 90 طلبًا مع حشو و30 طلبًا مباشرًا و30 مع اقتباسات. الأولى 2490 → 990 (60.24%)، البقية بقيت دون تغيير، وإجمالي العينات 2950 → 1450 (50.85%). تعليمات التخصيص 78 → 40 (48.72% أقل من الإصدار السابق). لا تُجمع النسب. إذا شغّلت التعليمات في كل دور فإنها تضيف تكلفة إلى السياق، ولا توجد قياسات لاستهلاك المحادثات الكامل أو لجودة الإجابات الناتجة.
+
+أفكار بحثية استفدنا منها: [LLMLingua](https://github.com/microsoft/LLMLingua) و[Selective Context](https://github.com/liyucheng09/Selective_Context) لتقليل السياق، و[LangChain message utils](https://github.com/langchain-ai/langchain/blob/master/libs/core/langchain_core/messages/utils.py) و[slimcontext](https://github.com/agentailor/slimcontext) للميزانية والتلخيص. أُخذت أفكار الانتقاء والمحافظة على السياق المهم، دون دمج نماذج ضغط قد تحذف معنى أو تتطلب موارد إضافية.
+
+**English:** One tap copies the compact account preference and attempts to open the assistant. You still need to save it once in the assistant's settings. The local chat mode offers conservative, editable phrase rewrites in Arabic, English and French. The handoff button copies a prompt for a reviewable conversation summary. Benchmarks measure text size, not model quality or subscription limits.

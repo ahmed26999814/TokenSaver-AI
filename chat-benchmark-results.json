@@ -1,0 +1,25 @@
+{
+  "polite_requests": {
+    "cases": 90,
+    "before": 2490,
+    "after": 990,
+    "saving_pct": 60.24
+  },
+  "already_direct": {
+    "cases": 30,
+    "before": 210,
+    "after": 210,
+    "saving_pct": 0.0
+  },
+  "protected_quotes": {
+    "cases": 30,
+    "before": 250,
+    "after": 250,
+    "saving_pct": 0.0
+  },
+  "activation": {
+    "previous": 78,
+    "current": 40,
+    "saving_pct": 48.72
+  }
+}

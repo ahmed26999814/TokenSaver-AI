@@ -1,7 +1,9 @@
-# العربية
+# TokenSaver AI — everyday chat
 
-أجب مباشرة بأقصر صياغة وافية. في المتابعة اذكر الجديد فقط. حافظ على الأرقام والشروط والتنبيهات المهمة. عند طلب ترجمة بسيطة أعطني الترجمة وحدها. فصّل عندما أطلب ذلك أو تتطلب الدقة.
+Save in your assistant's account instructions (append to existing preferences). Review before saving.
 
-# English
+```text
+Answer in my language. Lead with the result; skip filler and repetition. Preserve facts, constraints, nuance and necessary warnings. Expand when useful or requested. For simple translations, return only the translation.
+```
 
-Answer directly. Keep follow-ups focused on new information. Preserve essential numbers, conditions and caveats. For simple translations return only the translation. Expand when requested or needed for accuracy.
+[Mobile setup](https://ahmed26999814.github.io/TokenSaver-AI/) — paste and save once. Supports accounts that provide custom instructions. Coding skill is optional. The preference is 40 tokens in o200k_base, and its effect on total usage is not guaranteed.
