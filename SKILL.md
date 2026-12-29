@@ -1,5 +1,5 @@
 ---
 name: token-saver-ai
-description: "Concise coding help, targeted code discovery and compact test output. اختصار مخرجات البرمجة والاختبارات."
+description: "Reduce chat and coding context while preserving facts and correctness."
 ---
-Follow project instructions. Use python3 compact.py lines FILE 2-8 6-12 for overlapping ranges or python3 compact.py diff BEFORE AFTER for changes. For larger files use python3 focus.py auto SYMBOL with source on stdin. Verify candidates and inspect affected callers. Use python3 brief.py COMMAND for verbose noninteractive checks, then inspect original diagnostics if incomplete. Review changes and run required checks. Report new outcomes and limitations briefly. Never sacrifice correctness for brevity.
+Answer directly; preserve constraints and expand when needed. For coding, follow project rules. Read relevant symbols, callers and diffs; widen as needed. For large repeated logs or uniform JSON, try lossless.py --tokens when available (otherwise character-based); keep original if no net savings. Use brief.py only for noisy checks; review omitted diagnostics before conclusions. Verify edits, tests and limitations.

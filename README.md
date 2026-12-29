@@ -57,3 +57,39 @@ python3 measure.py --tokens --overhead SKILL.md
 [Choose ChatGPT or Claude](https://ahmed26999814.github.io/TokenSaver-AI/) for short Arabic preferences, or use the [English prompts](MOBILE.md). Paste once into your account instructions. For a compatible coding assistant, review and upload the [standalone skill ZIP](token-saver-ai.zip) separately. Skill support varies by product and account.
 
 Use Python 3.9+ from the project root. The examples above use Bash. Replace sample input names with your UTF-8 files. The diff preview normalizes line endings and is for reading, not patching. Line ranges are one-based and inclusive. Check symbol matches against source. Run only trusted noninteractive commands with brief.py. Token counting optionally uses tiktoken, which may download its vocabulary on first use. Your input text stays local. The synthetic benchmark measures selected text, not subscription savings.
+
+## TokenSaver AI — تحديث الضغط والتثبيت
+
+- افتح الموقع، اختر ChatGPT أو Claude، ثم نزّل المهارة إن كان حسابك يدعمها. التعليمات المختصرة خيار احتياطي. لا يفعّل الموقع إعدادات حسابك من تلقاء نفسه.
+- ثبّت التطبيق من قائمة المتصفح. في بعض أجهزة Android يمكن إرسال النص إليه من قائمة المشاركة بعد التثبيت. بعد الضغط استخدم زر المشاركة لإرساله إلى المساعد. النص لا يُرسل إلى خادم الأداة. يدعم محرك العد العمل دون اتصال بعد تحميله.
+- سجّل المقارنات بإرادتك. يحفظ الموقع مجموع الفرق والتاريخ فقط على الجهاز، دون حفظ النص. الأعداد بترميز OpenAI o200k_base، وقد تختلف في النماذج الأخرى.
+- إعدادات الواجهة الأساسية بالعربية والإنجليزية والفرنسية. تعليمات الإعداد وبعض الرسائل التفصيلية بالعربية.
+- يختار lossless.py بين النص الأصلي، وتجميع الأسطر المتكررة المتتالية، وجدولة JSON المتجانس مع الحقول الثابتة. البيانات الجدولية تحافظ على القيم والأنواع؛ لا تحافظ على المسافات وترتيب مفاتيح الكائن. لتجنب فقدان الدقة لا تُجدول أرقام JSON غير الصحيحة. يمكنك استرجاع النص المضغوط باستدعاء --unpack. لا تستخدمه مع نص يحتاج تنسيقًا حرفيًا إذا كان من نوع الجدول.
+
+```bash
+python3 -m pip install tiktoken  # optional; free tokenizer
+python3 lossless.py --tokens --overhead 102 < build.log > packed.txt
+python3 benchmark.py
+python3 -m unittest discover -v
+```
+
+| 40 عينة مصطنعة لكل مجموعة | الأصل | بعد | التوفير |
+|---|---:|---:|---:|
+| سجلات متكررة | 96200 | 5560 | 94.22% |
+| JSON متجانس | 264040 | 21640 | 91.80% |
+| محادثات قصيرة (لم تُضغط) | 400 | 400 | 0% |
+
+قياس حجم النص فقط مع إضافة 102 توكن (حجم SKILL.md) لكل عينة مُعالجة. إذا تم تحميل المهارة في كل محادثة حتى عندما لا تستخدم، فهناك تكلفة إضافية لا يشملها صف المحادثات القصيرة. قابلية استرجاع البيانات لا تثبت أن إجابة النموذج على النص المضغوط تطابق إجابته على النص الأصلي. لا يتوفر قياس إجمالي استهلاك ChatGPT وClaude أو ضمان توفير 90% في كل مهمة.
+
+### English — new release
+
+Install the PWA from your browser, optionally share text to it on supported Android devices, review the suggested compression, then share the result. Skill downloads are available for compatible assistants. Fallback preferences are available for other accounts; there is no universal automatic installation link. The local lossless utility preserves repeated lines and homogeneous JSON values, choosing the original when compression does not pay off. The synthetic benchmark includes 120 samples; no API calls or paid services are required. Run the commands above.
+
+### Research and references
+
+- [RTK](https://github.com/rtk-ai/rtk) — command-output filtering.
+- [LLMLingua](https://github.com/microsoft/LLMLingua) — learned prompt compression; not bundled, because semantic loss and device/model overhead require separate evaluation.
+- [Aider repository map](https://aider.chat/docs/repomap.html) — selective context and symbol mapping.
+- [OpenAI Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) — eligibility varies.
+- [Claude Skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude) — platform-specific installation.
+- [Web Share Target](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/share_target) — device/browser compatibility varies.
