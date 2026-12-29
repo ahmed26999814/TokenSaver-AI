@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TokenSaver AI | إعداد الهاتف</title>
+<meta name="description" content="انسخ تعليمات الردود المختصرة واحفظها مرة واحدة في ChatGPT. مجاني، بدون تنزيل.">
+<style>
+*{box-sizing:border-box}body{background:#f5f6ef;color:#132f29;font:16px/1.65 system-ui,Arial;margin:0}main{width:min(100%,510px);padding:24px 18px;margin:auto}header{display:flex;justify-content:space-between;align-items:center}b[dir]{font:800 20px system-ui;letter-spacing:-.7px}small{color:#306354;font-weight:700}h1{font-size:clamp(25px,6vw,34px);line-height:1.4;margin:25px 0 6px}p{margin:6px 0 15px;color:#45615a}section{background:white;border:1px solid #dce4dc;border-radius:22px;padding:18px;box-shadow:0 7px 24px #163c3110}textarea{font:inherit;resize:vertical;width:100%;border:1px solid #dce4dc;background:#f8faf8;color:inherit;padding:10px;border-radius:12px;margin:10px 0;display:block}button,.btn{font:inherit;font-weight:bold;width:100%;display:block;text-align:center;text-decoration:none;border-radius:12px;border:none;background:#08674e;color:white;padding:12px;cursor:pointer}.btn{background:#e3f4ea;color:#08533f}a{color:#09634b}ol{padding-inline-start:23px;margin:12px 0}li{margin:8px 0}li::marker{color:#08674e;font-weight:bold}#msg{font-size:14px;color:#08674e}details,footer{margin:18px 4px;font-size:14px}summary{cursor:pointer;font-weight:bold}footer{display:flex;justify-content:space-between}svg{vertical-align:middle;margin-left:6px}
+</style>
+<main>
+<header><b dir="ltr">TokenSaver AI</b><small>مجاني · بدون تنزيل</small></header>
+<h1>ردود أقصر في ChatGPT</h1>
+<p>احفظ التعليمات مرة واحدة لتُطبّق في المحادثات التي تستخدم التخصيص.</p>
+<section>
+<strong>التعليمات التي ستنسخها</strong>
+<textarea id="promptText" readonly rows="5" aria-label="تعليمات الاختصار">أجب بلغتي وابدأ بالنتيجة. استخدم أقصر إجابة وافية، وفي المتابعة ركّز على الجديد. حافظ على الدقة والأرقام والشروط والتنبيهات المهمة. للترجمة البسيطة أعطني الترجمة فقط. عند البرمجة افحص الملفات ذات الصلة واختصر السجلات دون إهمال الاختبارات. توسّع عند الحاجة أو إذا طلبت ذلك.</textarea>
+<button id="copy"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>نسخ التعليمات</button>
+<div role="status" id="msg"></div>
+<ol><li>افتح ChatGPT ثم <b>الإعدادات ← تخصيص ChatGPT</b> أو <b>التخصيص</b>.</li>
+<li>فعّل التخصيص والصق النص في <b>التعليمات المخصصة</b> (Custom Instructions) دون حذف تعليماتك السابقة، ثم احفظ.</li></ol>
+<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">فتح ChatGPT ↗</a>
+</section>
+<details><summary>تعذّر النسخ أو لم تجد الإعداد؟</summary><p>اضغط مطولًا على النص واختر تحديد الكل ثم نسخ. افتح تطبيق ChatGPT مباشرة إذا فتح الرابط داخل واتساب. لا ترسل التعليمات كرسالة إذا أردت حفظها للمحادثات القادمة.</p></details>
+<details><summary>كيف يعمل؟ وكيف ألغيه؟</summary><p>هذه تعليمات لتقليل الإطالة، ولا تثبّت أدوات البرمجة أو تغيّر حدود حسابك. لا توجد نسبة توفير مضمونة. للإلغاء احذف النص المضاف فقط من التعليمات المخصصة واحفظ. لا تطلب هذه الصفحة بيانات الدخول.</p></details>
+<footer><a href="https://github.com/ahmed26999814/TokenSaver-AI">أدوات المبرمجين</a><a href="https://help.openai.com/en/articles/8096356">شرح OpenAI</a></footer>
+</main>
+<script>
+const t=document.getElementById('promptText'),m=document.getElementById('msg');
+document.getElementById('copy').onclick=async()=>{
+try{await navigator.clipboard.writeText(t.value);m.textContent='تم النسخ. بقي لصق النص وحفظه في الإعدادات.'}
+catch{t.focus();t.select();t.setSelectionRange(0,t.value.length);m.textContent='اضغط مطولًا على النص المحدد واختر نسخ.'}
+};
+</script></html>
