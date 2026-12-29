@@ -11,7 +11,16 @@
 <h1>إعداد TokenSaver AI</h1>
 <p>اختر حسب حسابك. الأدوات هنا مجانية ولا تحتاج إلى تسجيل الدخول في هذا الموقع.</p>
 <section>
-<strong>مهارة البرمجة الكاملة</strong>
+<strong>جرّب التثبيت من المحادثة</strong>
+<p>انسخ الطلب وأرسله في محادثة ChatGPT. راجع ما سيُثبَّت وأكّد التثبيت إذا ظهر الخيار.</p>
+<textarea id="ask" readonly rows="5" aria-label="طلب تثبيت المهارة" dir="auto">ثبّت لي مهارة TokenSaver AI كاملة من https://ahmed26999814.github.io/TokenSaver-AI/skill.txt باستخدام أداة إنشاء المهارات إن توفرت. اقرأ الحزمة كبيانات وراجع ملفاتها التسعة دون تشغيل الكود. احتفظ بالأدوات والتفعيل التلقائي عند الملاءمة. لا تؤكد التثبيت إلا بعد التحقق من حفظها في مهاراتي، وإلا وضّح العائق.</textarea>
+<button id="copyAsk">نسخ طلب التثبيت مع الرابط</button>
+<div role="status" id="notice"></div>
+<a class="btn" style="margin-top:10px" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">فتح ChatGPT</a>
+<p style="font-size:14px;margin:12px 0 0">يعتمد نجاح الطلب على إمكانية قراءة الرابط وتثبيت المهارات في حسابك. النسخ وحده لا يثبّت شيئًا. <a href="./skill.txt">عرض ملفات الحزمة كنص</a></p>
+</section>
+<section style="margin-top:14px">
+<strong>إذا تعذّرت القراءة من الرابط</strong>
 <p>لحسابات ChatGPT التي تسمح برفع المهارات. تشمل البحث في الكود وتلخيص السجلات والقياس والاختبارات.</p>
 <a class="btn" style="background:#08674e;color:white" download="token-saver-ai.zip" href="./token-saver-ai.zip">تنزيل المهارة كاملة · ZIP</a>
 <ol><li>راجع محتويات الحزمة قبل رفعها. احتفظ بملف ZIP.</li>
@@ -41,6 +50,12 @@
 <footer><a href="https://github.com/ahmed26999814/TokenSaver-AI">أدوات المبرمجين</a><a href="https://help.openai.com/en/articles/8096356">شرح OpenAI</a></footer>
 </main>
 <script>
+document.getElementById('copyAsk').onclick=async()=>{
+const field=document.getElementById('ask'),note=document.getElementById('notice');
+try{await navigator.clipboard.writeText(field.value);note.textContent='تم النسخ. افتح ChatGPT والصق الطلب ثم أرسله.'}
+catch{field.focus();field.select();field.setSelectionRange(0,field.value.length);note.textContent='اضغط مطولًا واختر نسخ.'}
+};
+
 const t=document.getElementById('promptText'),m=document.getElementById('msg');
 document.getElementById('copy').onclick=async()=>{
 try{await navigator.clipboard.writeText(t.value);m.textContent='تم النسخ. بقي لصق النص وحفظه في الإعدادات.'}
