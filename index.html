@@ -7,12 +7,22 @@
 *{box-sizing:border-box}body{background:#f5f6ef;color:#132f29;font:16px/1.65 system-ui,Arial;margin:0}main{width:min(100%,510px);padding:24px 18px;margin:auto}header{display:flex;justify-content:space-between;align-items:center}b[dir]{font:800 20px system-ui;letter-spacing:-.7px}small{color:#306354;font-weight:700}h1{font-size:clamp(25px,6vw,34px);line-height:1.4;margin:25px 0 6px}p{margin:6px 0 15px;color:#45615a}section{background:white;border:1px solid #dce4dc;border-radius:22px;padding:18px;box-shadow:0 7px 24px #163c3110}textarea{font:inherit;resize:vertical;width:100%;border:1px solid #dce4dc;background:#f8faf8;color:inherit;padding:10px;border-radius:12px;margin:10px 0;display:block}button,.btn{font:inherit;font-weight:bold;width:100%;display:block;text-align:center;text-decoration:none;border-radius:12px;border:none;background:#08674e;color:white;padding:12px;cursor:pointer}.btn{background:#e3f4ea;color:#08533f}a{color:#09634b}ol{padding-inline-start:23px;margin:12px 0}li{margin:8px 0}li::marker{color:#08674e;font-weight:bold}#msg{font-size:14px;color:#08674e}details,footer{margin:18px 4px;font-size:14px}summary{cursor:pointer;font-weight:bold}footer{display:flex;justify-content:space-between}svg{vertical-align:middle;margin-left:6px}
 </style>
 <main>
-<header><b dir="ltr">TokenSaver AI</b><small>مجاني · بدون تنزيل</small></header>
-<h1>ردود أقصر في ChatGPT</h1>
-<p>احفظ التعليمات مرة واحدة لتُطبّق في المحادثات التي تستخدم التخصيص.</p>
+<header><b dir="ltr">TokenSaver AI</b><small>إعداد الهاتف</small></header>
+<h1>إعداد TokenSaver AI</h1>
+<p>اختر حسب حسابك. الأدوات هنا مجانية ولا تحتاج إلى تسجيل الدخول في هذا الموقع.</p>
 <section>
-<strong>التعليمات التي ستنسخها</strong>
-<textarea id="promptText" readonly rows="5" aria-label="تعليمات الاختصار">أجب بلغتي وابدأ بالنتيجة. استخدم أقصر إجابة وافية، وفي المتابعة ركّز على الجديد. حافظ على الدقة والأرقام والشروط والتنبيهات المهمة. للترجمة البسيطة أعطني الترجمة فقط. عند البرمجة افحص الملفات ذات الصلة واختصر السجلات دون إهمال الاختبارات. توسّع عند الحاجة أو إذا طلبت ذلك.</textarea>
+<strong>مهارة البرمجة الكاملة</strong>
+<p>لحسابات ChatGPT التي تسمح برفع المهارات. تشمل البحث في الكود وتلخيص السجلات والقياس والاختبارات.</p>
+<a class="btn" style="background:#08674e;color:white" download="token-saver-ai.zip" href="./token-saver-ai.zip">تنزيل المهارة كاملة · ZIP</a>
+<ol><li>راجع محتويات الحزمة قبل رفعها. احتفظ بملف ZIP.</li>
+<li>في ChatGPT افتح القائمة ← الإضافات (Plugins) ← المهارات (Skills) ← إضافة (Add) ← رفع (Upload). اختر الملف من التنزيلات إن كان الرفع متاحًا.</li>
+<li>انتظر الفحص وأكّد التثبيت إن طُلب. تأكد من ظهور TokenSaver AI ضمن المهارات المثبتة.</li></ol>
+<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">فتح ChatGPT للتثبيت</a>
+<details><summary>هل تعمل تلقائيًا؟</summary>يمكن اختيارها تلقائيًا للطلبات المناسبة حسب المنتج. تشغيل أدوات بايثون يتطلب بيئة تنفيذ. للاختبار اكتب «استخدم TokenSaver AI لتشغيل مثال measure.py وأخبرني بوحدة القياس». إن لم يظهر الرفع جرّب نسخة الويب أو استخدم البديل أدناه. <a href="https://help.openai.com/en/articles/20001066">شروط الإتاحة</a></details>
+</section>
+<section style="margin-top:14px" id="free">
+<strong>لجميع الخطط · احفظ النص مرة واحدة</strong>
+<textarea id="promptText" readonly rows="5" aria-label="تعليمات الاختصار">في طلبات البرمجة استخدم مهارة TokenSaver AI إن كانت مثبتة ومتاحة. أجب بلغتي وابدأ بالنتيجة. استخدم أقصر إجابة وافية، وفي المتابعة ركّز على الجديد. حافظ على الدقة والأرقام والشروط والتنبيهات المهمة. للترجمة البسيطة أعطني الترجمة فقط. عند البرمجة افحص الملفات ذات الصلة واختصر السجلات دون إهمال الاختبارات. توسّع عند الحاجة أو إذا طلبت ذلك.</textarea>
 <button id="copy"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>نسخ التعليمات</button>
 <div role="status" id="msg"></div>
 <ol><li>افتح ChatGPT ثم <b>الإعدادات ← تخصيص ChatGPT</b> أو <b>التخصيص</b>.</li>
@@ -21,6 +31,13 @@
 </section>
 <details><summary>تعذّر النسخ أو لم تجد الإعداد؟</summary><p>اضغط مطولًا على النص واختر تحديد الكل ثم نسخ. افتح تطبيق ChatGPT مباشرة إذا فتح الرابط داخل واتساب. لا ترسل التعليمات كرسالة إذا أردت حفظها للمحادثات القادمة.</p></details>
 <details><summary>كيف يعمل؟ وكيف ألغيه؟</summary><p>هذه تعليمات لتقليل الإطالة، ولا تثبّت أدوات البرمجة أو تغيّر حدود حسابك. لا توجد نسبة توفير مضمونة. للإلغاء احذف النص المضاف فقط من التعليمات المخصصة واحفظ. لا تطلب هذه الصفحة بيانات الدخول.</p></details>
+<section style="margin-top:16px"><strong>اختصار سجل الأخطاء على الهاتف</strong>
+<p>يعمل داخل المتصفح دون رفع النص. لا تلصق أسرارًا. النتيجة عيّنة وقد تحذف تفاصيل مهمة.</p>
+<textarea id="log" rows="4" maxlength="200000" aria-label="السجل" placeholder="الصق السجل هنا"></textarea>
+<button id="run">اختصر السجل</button>
+<output id="stats" aria-live="polite"></output>
+<textarea readonly id="result" aria-label="النتيجة" rows="5"></textarea>
+<button class="btn" id="clear">مسح النصوص</button></section>
 <footer><a href="https://github.com/ahmed26999814/TokenSaver-AI">أدوات المبرمجين</a><a href="https://help.openai.com/en/articles/8096356">شرح OpenAI</a></footer>
 </main>
 <script>
@@ -29,4 +46,13 @@ document.getElementById('copy').onclick=async()=>{
 try{await navigator.clipboard.writeText(t.value);m.textContent='تم النسخ. بقي لصق النص وحفظه في الإعدادات.'}
 catch{t.focus();t.select();t.setSelectionRange(0,t.value.length);m.textContent='اضغط مطولًا على النص المحدد واختر نسخ.'}
 };
+const input=document.getElementById('log'),out=document.getElementById('result'),stats=document.getElementById('stats');
+document.getElementById('run').onclick=()=>{
+const rows=input.value.split(/\r?\n/).filter(x=>x.trim()), errors=rows.filter(x=>/error|failed|fatal|exception|panic|خطأ|فشل/i.test(x));
+const uniq=[...new Set(errors)];
+const picked=[...new Set([...uniq.slice(0,5),...uniq.slice(-3),...rows.slice(-4)])];
+out.value=rows.length<=12?input.value:picked.join('\n');
+stats.textContent=rows.length?'الأسطر المعروضة من غير الفارغة: '+(rows.length<=12?rows.length:picked.length)+' من '+rows.length:'ألصق سجلًا أولًا.';
+};
+document.getElementById('clear').onclick=()=>{input.value=out.value=stats.textContent='';};
 </script></html>
