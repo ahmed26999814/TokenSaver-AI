@@ -1,47 +1,69 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TokenSaver AI | اختر مساعدك</title>
-<meta name="description" content="انسخ تعليمات مختصرة لـ ChatGPT أو Claude واحفظها مرة واحدة.">
+<title>TokenSaver AI | اختصر وقارن</title>
+<meta name="description" content="انسخ تعليمات لردود أقصر في ChatGPT وClaude، وقارن عدد توكنات نصّين على جهازك.">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f5ef;color:#142c26;display:grid;place-items:center;min-height:100svh;font:16px/1.7 system-ui,Arial}
-main{width:min(100%,462px);padding:28px 22px;text-align:center}
-header{font:bold 21px system-ui;display:flex;align-items:center;gap:9px;justify-content:center;letter-spacing:-.6px}
-mark{background:#d3f282;color:#102f26;width:36px;height:36px;display:grid;place-items:center;border-radius:12px}
-h1{font-size:30px;margin:32px 0 0}p{color:#48615a;margin:6px 0 24px}
-button{font:700 18px system-ui;display:flex;gap:6px;justify-content:center;align-items:center;position:relative;border:0;width:100%;border-radius:16px;padding:20px 40px;margin:12px 0;cursor:pointer;background:#114939;color:white}
-button+button{background:#f6d8c5;color:#632d18}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
-button svg{position:absolute;left:18px}article{margin-top:20px;min-height:120px}#status{font-weight:700}#guide{margin:6px 0}small{font-size:13px;color:#49625a}
-textarea{width:100%;font:inherit;border:1px solid #789;padding:8px;border-radius:10px}
-</style>
-</head>
-<body><main>
-<header dir="ltr"><mark><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg></mark>TokenSaver AI</header>
-<h1>اختر مساعدك</h1>
-<p>انسخ التعليمات واحفظها مرة واحدة لردود أقصر.</p>
-<button data-app="gpt">نسخ لـ <bdi>ChatGPT</bdi></button>
-<button data-app="claude">نسخ لـ <bdi>Claude</bdi></button>
-<article aria-live="polite"><div id="status">خطوتان فقط</div>
-<p id="guide">اضغط على الزر المناسب، وستظهر هنا طريقة اللصق في إعدادات تطبيقك.</p>
-<textarea id="manual" hidden readonly rows="5" aria-label="النسخ اليدوي"></textarea></article>
-<small>مجاني · لا يلزم تنزيل · لا يغيّر حدود الحساب</small>
-</main>
-<script>
-const common='أجب بلغتي وابدأ بالنتيجة. اختصر دون حذف الأرقام أو القيود المهمة. في المتابعة اذكر الجديد فقط. عند البرمجة افحص ما يلزم، وتحقق من التغييرات واختصر السجلات دون إهمال الاختبارات. فصّل عند الطلب أو الحاجة.';
-const apps={
- gpt:['ChatGPT','الإعدادات ← التخصيص ← التعليمات المخصصة. فعّل التخصيص، وأضف النص ثم احفظ.','للترجمة البسيطة أعطني الترجمة فقط.'],
- claude:['Claude','Settings ← Your Claude أو Account ← Instructions for Claude. أضف النص ثم احفظ.','في المحادثات الطويلة تجنّب إعادة تلخيص ما اتفقنا عليه إلا عند الحاجة.']
-};
-const msg=document.getElementById('status'),guide=document.getElementById('guide'),box=document.getElementById('manual');
-for(const btn of document.querySelectorAll('button')){
- btn.insertAdjacentHTML('beforeend','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>');
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#133c34;font:16px/1.6 system-ui,sans-serif}main{width:min(100%,550px);margin:auto;padding:23px 17px}header,.row,button,header b{display:flex;align-items:center;justify-content:space-between;gap:8px}header b{letter-spacing:-.6px;font-size:19px}small,footer{color:#526861;font-size:13px}h1{font-size:clamp(25px,7vw,34px);letter-spacing:-.8px;margin:24px 0 0}p{margin:2px 0 17px}button{background:#103f35;color:white;border:none;width:100%;border-radius:16px;padding:15px 19px;font:700 17px system-ui;cursor:pointer;margin:10px 0}button:active{transform:scale(.99)}#claude{background:#ffccb0;color:#502813}button svg{width:21px;height:21px}aside{padding:12px;background:#e2efdc;border-radius:14px}section{background:white;border:1px solid #dfe4dc;padding:17px;border-radius:22px;margin:23px 0 14px;box-shadow:0 8px 30px #143d3506}h2{margin:0;font-size:20px}output{font-size:14px;font-weight:bold;padding:4px 10px;border-radius:12px;background:#d4fb8a}output.warn{background:#ffe3ca}label{display:block;margin-top:13px;font-weight:600;font-size:14px}textarea[hidden]{display:none}textarea{width:100%;resize:vertical;display:block;background:#fafbf8;border:1px solid #dce2da;color:#17362f;padding:10px;border-radius:12px;font:16px/1.55 system-ui;margin-top:6px}textarea:focus-visible,button:focus-visible{outline:3px solid #4a917b}i{display:block;height:6px;background:#edf1ec;border-radius:9px;margin:7px 0}i span{display:block;height:100%;background:#9eb2ae;border-radius:9px}#afterBar{background:#2b8562}summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 0}footer{text-align:center}a{color:inherit}button:disabled{opacity:.55}#sample{background:none;color:#226853;text-decoration:underline;font-size:14px;padding:4px 0;width:auto;margin:0}details button{justify-content:center;font-size:15px;padding:12px}
+</style></head><body><main>
+<header><b dir="ltr"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#c4f774"/><path d="M8 11H28M8 18H22M8 25H16" stroke="#103f35" stroke-width="4" stroke-linecap="round"/></svg>TokenSaver AI</b><small>مجاني · بلا تنزيل</small></header>
+<h1>جواب مباشر، بتوكنات أقل</h1>
+<p>انسخ تعليمات تطبيقك واحفظها مرة واحدة في الإعدادات لتطلب ردودًا أقصر في المحادثات الجديدة.</p>
+<button id="gpt"><span>نسخ لـ <bdi>ChatGPT</bdi></span></button>
+<button id="claude"><span>نسخ لـ <bdi>Claude</bdi></span></button>
+<aside hidden role="status" id="help"><strong id="status"></strong><div id="steps"></div><textarea hidden readonly id="manual" rows="4" aria-label="نسخ يدوي"></textarea></aside>
+<section>
+<div class="row"><h2>قارن بنفسك</h2><output aria-live="polite" id="result">جارٍ العدّ…</output></div>
+<div class="row"><small id="hint">مثال توضيحي لطلب واحد</small><button id="sample">جرّب نصّك</button></div>
+<label for="before" class="row">قبل <b id="n1">…</b></label><i><span id="beforeBar"></span></i>
+<textarea id="before" dir="auto" rows="3" placeholder="الصق طلبك أو الرد الأصلي هنا"></textarea>
+<label for="after" class="row">بعد <b id="n2">…</b></label><i><span id="afterBar"></span></i>
+<textarea id="after" dir="auto" rows="2" placeholder="اكتب صياغة أقصر أو الصق الرد الثاني"></textarea>
+<small>راجع المعنى قبل النسخ. يمكنك تعديل النصّين.</small>
+<details><summary>نسخ النص الثاني وطريقة القياس</summary>
+<button id="copy">نسخ النص الثاني</button><div id="feedback" role="status"></div>
+<small>يعمل العدّ على جهازك بترميز <bdi>o200k_base</bdi> عبر <a href="https://github.com/niieani/gpt-tokenizer">gpt-tokenizer</a>. الفرق يخصّ النصّين فقط. قد تختلف أعداد Claude والنماذج الأخرى. لا يشمل القياس السياق أو التعليمات ولا يحدد رصيد الحساب.</small></details>
+</section>
+<footer>للمقارنة بين الردود، جرّب السؤال نفسه قبل حفظ التعليمات وبعدها في محادثتين جديدتين، ثم الصق الردّين هنا.<br><a href="https://github.com/ahmed26999814/TokenSaver-AI">أدوات البرمجة على GitHub</a></footer>
+</main><script>
+const $=id=>document.getElementById(id),a=$('before'),b=$('after'),res=$('result');
+const promptText='أجب بلغتي بالنتيجة مباشرة. احذف الحشو والتكرار واحفظ القيود والأرقام والتحذيرات. في المتابعة اذكر الجديد. للترجمة أعطِ النص فقط. للبرمجة اقرأ المقاطع اللازمة، وسّع عند الحاجة، اختبر ولخّص التغييرات والأخطاء. فصّل عند الطلب أو الحاجة.';
+for(const [id,name,path] of [['gpt','ChatGPT','الإعدادات ← التخصيص ← التعليمات المخصصة. فعّل التخصيص وأضف النص ثم احفظ.'],['claude','Claude','افتح Settings ثم Your Claude أو Account. أضف النص في Instructions for Claude واحفظه.']]){
+ const btn=$(id);
+ btn.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>');
  btn.onclick=async()=>{
- const [name,path,extra]=apps[btn.dataset.app],text=common+' '+extra;
- box.hidden=true;guide.textContent=path;
- try{await navigator.clipboard.writeText(text);msg.textContent='تم النسخ · افتح '+name}
- catch{box.value=text;box.hidden=false;box.focus();box.select();box.setSelectionRange(0,text.length);msg.textContent='اختر نسخ من النص المحدد ثم افتح '+name}
+ const box=$('manual');$('help').hidden=false;box.hidden=true;$('steps').textContent=path;
+ try{await navigator.clipboard.writeText(promptText);$('status').textContent='تم النسخ · افتح '+name}
+ catch{box.hidden=false;box.value=promptText;box.focus();box.select();$('status').textContent='انسخ النص المحدّد يدويًا ثم افتح '+name}
  };
 }
+let worker,seq=0,timer,auto=true,example=true;
+const show=(s,w=false)=>{res.textContent=s;res.classList.toggle('warn',w)};
+function failed(){show('تعذّر العدّ',true);$('hint').textContent='أعد تحميل الصفحة للمحاولة مجددًا'}
+function count(){
+ const id=++seq;clearTimeout(timer);$('feedback').textContent='';$('copy').disabled=!b.value.trim();
+ $('n1').textContent=$('n2').textContent='—';$('beforeBar').style.width=$('afterBar').style.width='0';
+ if(!worker)return failed();if(Math.max(a.value.length,b.value.length)>50000)return show("الحد ٥٠ ألف حرف",true);
+ show('جارٍ العدّ…');timer=setTimeout(()=>worker.postMessage([id,a.value,b.value]),160)
+}
+try{
+ worker=new Worker('./counter.js');
+ worker.onerror=()=>{worker=null;failed()};
+ worker.onmessage=({data:[id,x,y]})=>{
+ if(id!==seq)return;if(x===null)return failed();
+ $('n1').textContent=x+' توكن';$('n2').textContent=y+' توكن';
+ $('beforeBar').style.width=x*100/Math.max(x,y,1)+'%';$('afterBar').style.width=y*100/Math.max(x,y,1)+'%';
+ if(!a.value.trim()||!b.value.trim())return show('أدخل نصّين');
+ const pct=+(Math.abs(x-y)*100/x).toFixed(1);
+ show(x===y?'نفس العدد':(pct||'<0.1')+'% '+(x>y?'أقل':'أكثر'),y>x)
+ };
+}catch{failed()}
+function clean(t){return t.replace(/^(?:من فضلك[،, ]+|لو سمحت[،, ]+|رجاءً[،, ]+)+/u,'').replace(/^أريد منك أن تساعدني في كتابة /u,'اكتب ').replace(/[ ،,]+(?:وشكرًا لك مقدمًا|وشكرا لك مقدما|وشكرًا جزيلًا)[.!؟]?$/u,'')}
+function custom(){example=false;$('sample').textContent='استعادة المثال';$('hint').textContent=auto?'اقتراح آلي لحذف حشو محدود':'مقارنة يدوية'}
+a.oninput=()=>{custom();if(auto)b.value=clean(a.value);count()};
+b.oninput=()=>{auto=false;custom();count()};
+function demo(){example=auto=true;$('sample').textContent='جرّب نصّك';$('hint').textContent='مثال توضيحي لطلب واحد';a.value='من فضلك، أريد منك أن تساعدني في كتابة رسالة اعتذار قصيرة عن تأخر تسليم التقرير إلى الأحد، وشكرًا لك مقدمًا.';b.value=clean(a.value);count()}
+$('sample').onclick=()=>{if(!example)return demo();a.value=b.value='';custom();count();a.focus()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(b.value);$('feedback').textContent='تم النسخ'}catch{b.focus();b.select();$('feedback').textContent='انسخ النص المحدّد يدويًا'}};
+demo()
 </script></body></html>
