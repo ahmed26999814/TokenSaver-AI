@@ -94,6 +94,10 @@ Install the PWA from your browser, optionally share text to it on supported Andr
 - [Claude Skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude) — platform-specific installation.
 - [Web Share Target](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/share_target) — device/browser compatibility varies.
 
+## واجهة الهاتف المبسطة
+
+صفحة البداية تعرض ChatGPT وClaude فقط. [أدوات الاختصار والقياس والمشاركة](https://ahmed26999814.github.io/TokenSaver-AI/tools.html) متاحة بصورة منفصلة.
+
 ## تحديث المحادثات اليومية
 
 الزر الرئيسي ينسخ تعليمات من 40 توكنًا (مقابل 78 سابقًا) ويحاول فتح المساعد في تبويب جديد. إذا منع المتصفح النسخ أو فتح التبويب، يتوفر رابط وطريقة نسخ يدوية. **احفظ التعليمات مرة واحدة في إعدادات حسابك**؛ لا يمكن لموقع خارجي حفظ الإعداد تلقائيًا. تعليمات ChatGPT المخصصة متوفرة لجميع الخطط وفق [الدليل الرسمي](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions). [Claude personalization](https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features) يوضح تعليمات الحساب. قد لا تُطبق في المحادثات غير المخصصة أو بعض المساحات.
