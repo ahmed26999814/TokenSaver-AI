@@ -7,11 +7,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#133c34;font:16px/1.6 system-ui,sans-serif}main{width:min(100%,550px);margin:auto;padding:23px 17px}header,.row,button,header b{display:flex;align-items:center;justify-content:space-between;gap:8px}header b{letter-spacing:-.6px;font-size:19px}small,footer{color:#526861;font-size:13px}h1{font-size:clamp(25px,7vw,34px);letter-spacing:-.8px;margin:24px 0 0}p{margin:2px 0 17px}button{background:#103f35;color:white;border:none;width:100%;border-radius:16px;padding:15px 19px;font:700 17px system-ui;cursor:pointer;margin:10px 0}button:active{transform:scale(.99)}#claude{background:#ffccb0;color:#502813}button svg{width:21px;height:21px}aside{padding:12px;background:#e2efdc;border-radius:14px}section{background:white;border:1px solid #dfe4dc;padding:17px;border-radius:22px;margin:23px 0 14px;box-shadow:0 8px 30px #143d3506}h2{margin:0;font-size:20px}output{font-size:14px;font-weight:bold;padding:4px 10px;border-radius:12px;background:#d4fb8a}output.warn{background:#ffe3ca}label{display:block;margin-top:13px;font-weight:600;font-size:14px}textarea[hidden]{display:none}textarea{width:100%;resize:vertical;display:block;background:#fafbf8;border:1px solid #dce2da;color:#17362f;padding:10px;border-radius:12px;font:16px/1.55 system-ui;margin-top:6px}textarea:focus-visible,button:focus-visible{outline:3px solid #4a917b}i{display:block;height:6px;background:#edf1ec;border-radius:9px;margin:7px 0}i span{display:block;height:100%;background:#9eb2ae;border-radius:9px}#afterBar{background:#2b8562}summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 0}footer{text-align:center}a{color:inherit}button:disabled{opacity:.55}#sample{background:none;color:#226853;text-decoration:underline;font-size:14px;padding:4px 0;width:auto;margin:0}details button{justify-content:center;font-size:15px;padding:12px}
 [hidden]{display:none!important}.toptools{margin-top:12px}.secondary{background:#e0f0e2;color:#123e34;font-size:14px;justify-content:center;padding:12px}.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.links a{font-size:14px;background:white;padding:8px 11px;border-radius:10px;border:1px solid #dce2da;text-decoration:none}select{padding:7px;border:1px solid #dce2da;background:white;border-radius:8px;color:#163b32}body.dark{background:#142621;color:#e3f4e8}body.dark section,body.dark textarea,body.dark aside,body.dark select{background:#213c32;color:#e3f4e8;border-color:#375548}body.dark small,body.dark footer{color:#b1cbbb}body.dark output{color:#153122}body.dark .links a{color:#163b32}.stat{font-size:22px;font-weight:800}.row{flex-wrap:wrap}</style></head><body><main>
 <header><b dir="ltr"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#c4f774"/><path d="M8 11H28M8 18H22M8 25H16" stroke="#103f35" stroke-width="4" stroke-linecap="round"/></svg>TokenSaver AI</b><div class="row"><select id="lang" aria-label="Language"><option value="ar">عربي</option><option value="en">EN</option><option value="fr">FR</option></select><button id="theme" class="secondary" style="width:auto;margin:0;padding:8px" aria-label="Theme">◐</button></div></header>
-<h1>جواب مباشر، بتوكنات أقل</h1>
-<p>اختر مساعدك. سننسخ تعليمات خفيفة ونفتح التطبيق. احفظها مرة واحدة في إعدادات حسابك لتستخدمها المحادثات الجديدة التي تدعم التخصيص.</p>
-<button id="gpt"><span>نسخ وفتح <bdi>ChatGPT</bdi></span></button>
-<button id="claude"><span>نسخ وفتح <bdi>Claude</bdi></span></button>
-<aside hidden role="status" id="help"><strong id="status"></strong><div id="steps"></div><textarea hidden readonly id="manual" rows="4" aria-label="نسخ يدوي"></textarea><div class="links"><a id="skillDownload" href="token-saver-ai.zip" download>مهارة البرمجة (اختياري)</a><a id="openSetup" href="#" target="_blank" rel="noopener">فتح إعدادات المساعد</a></div><button class="secondary" id="fallback">إعادة نسخ التعليمات</button></aside><div class="toptools"><button class="secondary" id="install">تثبيت على الهاتف</button><small id="installHelp" hidden></small></div>
+<h1>ضغط النصوص</h1><p>الصق النص، راجع اقتراح الاختصار ثم شاركه مع مساعدك. يعمل محليًا دون حساب.</p><a href="./">العودة إلى صفحة المهارات</a><div class="toptools"><button class="secondary" id="install">تثبيت على الهاتف</button><small id="installHelp" hidden></small></div>
 <!-- SHARE_INPUT --><section>
 <div class="row"><h2>قياس النصوص</h2><output aria-live="polite" id="result">جارٍ العدّ…</output></div>
 <div class="row"><label for="mode" style="margin:0">نوع النص</label><select id="mode"><option value="chat">محادثة عادية</option><option value="data">سجلات متكررة</option><option value="manual">مقارنة يدوية</option></select></div><div class="row"><small id="hint">مثال توضيحي لطلب واحد</small><button id="sample">جرّب نصّك</button></div>
@@ -27,25 +23,6 @@
 <section><h2>متابعة محادثة طويلة</h2><p>اطلب ملخصًا يحفظ الحقائق والقيود، ثم راجعه قبل نقله إلى محادثة جديدة.</p><button class="secondary" id="handoff">نسخ طلب الملخص</button><small id="handoffStatus" role="status"></small></section><section><h2 id="statsTitle">توفيرك المسجّل</h2><div class="row"><select id="period" aria-label="Period"><option value="1">اليوم</option><option value="7">7 أيام</option><option value="30">30 يومًا</option></select><span class="stat" id="total">0</span></div><small id="statsNote">عدد التوكنات في المقارنات التي حفظتها على هذا الجهاز فقط.</small><button id="reset" class="secondary">مسح الإحصائيات</button></section><footer>للمقارنة بين الردود، جرّب السؤال نفسه قبل حفظ التعليمات وبعدها في محادثتين جديدتين، ثم الصق الردّين هنا.<br><a href="https://github.com/ahmed26999814/TokenSaver-AI">أدوات البرمجة على GitHub</a></footer>
 </main><script src="chat.js"></script><script>
 const $=id=>document.getElementById(id),a=$('before'),b=$('after'),res=$('result');
-const promptText=TokenSaverChat.activation;
-for(const [id,name,path,url] of [
- ['gpt','ChatGPT','الإعدادات ← تخصيص ChatGPT ← التعليمات المخصصة. فعّل التخصيص، ثم ألصق النص إلى جانب تعليماتك واحفظ.','https://chatgpt.com/'],
- ['claude','Claude','Settings ← Your Claude (أو Account) ← Instructions. ألصق النص إلى جانب تعليماتك واحفظ.','https://claude.ai/']]){
- const btn=$(id);
- const activate=async(open)=>{
-  $('help').hidden=false;$('manual').hidden=true;$('steps').textContent=path;$('openSetup').href=url;
-  try{
-   await navigator.clipboard.writeText(promptText);
-   $('status').textContent='تم النسخ · '+name;
-   if(open){const tab=window.open(url,'_blank');if(tab)tab.opener=null;else $('status').textContent+=' · افتح المساعد من الرابط أدناه'}
-  }catch{
-   const box=$('manual');box.hidden=false;box.value=promptText;box.focus();box.select();
-   $('status').textContent='انسخ النص المحدد، ثم افتح '+name;
-  }
- };
- btn.onclick=()=>{$('fallback').onclick=()=>activate(false);activate(true)};
-}
-
 let worker,seq=0,timer,auto=true,example=true;
 const show=(s,w=false)=>{res.textContent=s;res.classList.toggle('warn',w)};
 function failed(){show('تعذّر العدّ',true);$('hint').textContent='أعد تحميل الصفحة للمحاولة مجددًا'}

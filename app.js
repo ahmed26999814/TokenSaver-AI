@@ -32,15 +32,14 @@ $('install').onclick=async()=>{
 if(matchMedia('(display-mode: standalone)').matches)$('install').hidden=true;
 $('theme').onclick=()=>document.body.classList.toggle('dark');
 const dictionary={
- en:['Choose your assistant','Copy and open','Install on phone','Compare texts','Share result','Record savings','Recorded savings','Download skill','Open assistant','Copy instructions again','Review the result before sending. Edit either text.'],
- fr:['Choisissez votre assistant','Copier et ouvrir','Installer sur mobile','Comparer les textes','Partager le résultat','Enregistrer l’économie','Économies enregistrées','Télécharger la compétence','Ouvrir l’assistant','Recopier les instructions','Vérifiez le texte avant de l’envoyer.']
+ en:['Compress text','Install on phone','Compare texts','Share result','Record savings','Recorded savings','Review the result before sending. Edit either text.'],
+ fr:['Compresser le texte','Installer sur mobile','Mesurer les textes','Partager le résultat','Enregistrer l’économie','Économies enregistrées','Vérifiez le texte avant de l’envoyer.']
 };
-const elements=[document.querySelector('h1'),$('gpt').querySelector('span'),$('install'),document.querySelector('section h2'),$('share'),$('save'),$('statsTitle'),$('skillDownload'),$('openSetup'),$('fallback'),$('review')];
-const originals=elements.map(el=>el.innerHTML),claudeOriginal=$('claude').querySelector('span').innerHTML;
+const elements=[document.querySelector('h1'),$('install'),document.querySelector('section h2'),$('share'),$('save'),$('statsTitle'),$('review')];
+const originals=elements.map(el=>el.innerHTML);
 $('lang').onchange=()=>{
  const l=$('lang').value,d=dictionary[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
- elements.forEach((el,i)=>{if(d)el.textContent=d[i]+(i===1?' ChatGPT':'');else el.innerHTML=originals[i]});
- if(d)$('claude').querySelector('span').textContent=d[1]+' Claude';else $('claude').querySelector('span').innerHTML=claudeOriginal;
+ elements.forEach((el,i)=>{if(d)el.textContent=d[i];else el.innerHTML=originals[i]});
 };
 $('mode').onchange=()=>{auto=$('mode').value!=='manual';custom();if(auto)b.value=window.suggest(a.value);count()};
 $('handoff').onclick=async()=>{try{await navigator.clipboard.writeText(TokenSaverChat.handoff);$('handoffStatus').textContent='تم النسخ. أرسله في المحادثة الطويلة.'}catch{$('handoffStatus').textContent=TokenSaverChat.handoff}};

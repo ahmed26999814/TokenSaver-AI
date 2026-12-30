@@ -1,3 +1,3 @@
-{"group": "short", "cases": 40, "before": 400, "after": 400, "saving": 0.0, "applied": 0, "overhead": 102}
-{"group": "logs", "cases": 40, "before": 96200, "after": 5560, "saving": 94.22, "applied": 40, "overhead": 102}
-{"group": "json", "cases": 40, "before": 264040, "after": 21640, "saving": 91.8, "applied": 40, "overhead": 102}
+{"group": "short", "cases": 40, "before": 400, "after": 400, "saving": 0.0, "applied": 0, "overhead": 129}
+{"group": "logs", "cases": 40, "before": 96200, "after": 6640, "saving": 93.1, "applied": 40, "overhead": 129}
+{"group": "json", "cases": 40, "before": 264040, "after": 22720, "saving": 91.4, "applied": 40, "overhead": 129}

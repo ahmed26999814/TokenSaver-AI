@@ -1,5 +1,20 @@
 TokenSaver AI — reviewed source files
 
+--- token-saver-ai/SKILL.md ---
+---
+name: token-saver-ai
+description: "Reduce avoidable chat and coding context, verbose logs and repeated data while preserving accuracy."
+---
+Answer directly; expand when useful. Follow project rules; inspect relevant symbols, callers and diffs; widen and test as needed. Run scripts from this skill folder: lossless.py for repetitive logs/JSON (use --tokens if available); focus.py auto SYMBOL for discovery; brief.py for trusted noisy commands; chat_compact.py for optional prompt cleanup. Inspect original details when uncertain. Preserve constraints, warnings and facts. Summarize long chats only when useful. Never claim quota savings without measurement.
+
+--- token-saver-ai/agents/openai.yaml ---
+interface:
+  display_name: "TokenSaver AI"
+  short_description: "Focused coding, compact logs and concise answers"
+  default_prompt: "Use $token-saver-ai to review the task and report concise verified results."
+policy:
+  allow_implicit_invocation: true
+
 --- token-saver-ai/benchmark.py ---
 """Reproducible text-size benchmark. No model calls or quality score."""
 import json
@@ -18,229 +33,139 @@ for name,fixtures in [
     b+=overhead*applied
     print(json.dumps(dict(group=name,cases=len(fixtures),before=a,after=b,saving=round(100*(a-b)/a,2),applied=applied,overhead=overhead)))
 
---- token-saver-ai/test_lossless.py ---
-import unittest,json
-from lossless import pack,unpack,choose
-class Lossless(unittest.TestCase):
-    def test_runs(self):
-        for i in range(60):
-            with self.subTest(i=i):
-                s=("خطأ / error / erreur "+str(i)+"\r\n")*100+"success\n"
-                self.assertEqual(unpack(pack(s)[1]),s)
-                self.assertEqual(choose(s,overhead=10),pack(s)[1])
-    def test_table(self):
-        for i in range(60):
-            with self.subTest(i=i):
-                rows=[{"name":"أحمد","passed":False,"number":j,"details":{"a":i,"b":None}} for j in range(50)]
-                s=json.dumps(rows,ensure_ascii=False)
-                self.assertEqual(json.loads(unpack(pack(s)[2])),rows)
-    def test_small(self):
-        for s in ('hi','مرحبا','bonjour','{"a":1}',"x\r\n","", "لا تحذف رقم 123"):
-            self.assertEqual(choose(s),s)
-    def test_duplicate(self):
-        self.assertEqual(len(pack('[{"x":1,"x":2}]')),2)
-    def test_overhead(self):
-        s="hello\n"*200
-        self.assertEqual(choose(s,overhead=len(s)),s)
+--- token-saver-ai/brief.py ---
+"""Keep short output intact and prioritize failures in long command logs."""
+import collections
+import re
+import subprocess
+import sys
 
---- token-saver-ai/lossless.py ---
-"""Reversible compression of repeated lines and uniform JSON objects.
-JSON whitespace and object member order are not preserved in table mode.
-"""
+if len(sys.argv) < 2:
+    sys.exit("Usage: brief.py COMMAND [ARGS]")
+error = re.compile(r"error|fail|exception|not ok|fatal|assert|panic|traceback", re.I)
+warning = re.compile(r"warn|deprecated|skipped", re.I)
+ansi = re.compile(r"\x1b\[[0-9;]*m")
+tail = collections.deque(maxlen=5)
+groups = [{}, {}]
+small = []
+count = chars = matches = 0
+with subprocess.Popen(sys.argv[1:], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      text=True, errors="replace") as proc:
+    for count, line in enumerate(proc.stdout, 1):
+        chars += len(line)
+        if chars <= 800:
+            small.append(line)
+        text = ansi.sub("", line).strip()
+        match = error.search(text)
+        group = groups[0] if match else groups[1]
+        match = match or warning.search(text)
+        left = max(0, match.start() - 80) if match and len(text) > 200 else 0
+        short = ("..." if left else "") + text[left:left+200]
+        if len(text) > left+200:
+            short += "..."
+        if match:
+            matches += 1
+            if short in group:
+                group[short][1] += 1
+            else:
+                # Retain first root causes and a rolling selection of late diagnostics.
+                if len(group) >= 8:
+                    del group[list(group)[4]]
+                group[short] = [count, 1]
+        tail.append((count, short))
+    code = proc.wait()
+if chars <= 800:
+    sys.stdout.write("".join(small))
+else:
+    seen = set()
+    shown = {}
+    for group in groups:
+        for value, (n, repeats) in group.items():
+            if len(shown) >= 10:
+                break
+            shown[n] = value + (f" [x{repeats}]" if repeats > 1 else "")
+            seen.add(value)
+    if code:
+        for n, value in tail:
+            if value and value not in seen:
+                shown[n] = value
+                seen.add(value)
+    for n, value in sorted(shown.items()):
+        print(f"{n} {value}")
+    print(f"exit={code} lines={count} diagnostic_lines={matches} shown={len(shown)}")
+sys.exit(code if code >= 0 else 128 - code)
+
+--- token-saver-ai/chat_compact.py ---
+"""Conservative optional prompt cleanup. Review before sending."""
+import re
+import sys
+
+def concise(text):
+    if not text or len(text)>50000 or re.search(r'[\r\n`"«»“”‘’{}\[\]<>]', text):
+        return text
+    result=re.sub(r"^(?:(?:من فضلك|لو سمحت|رجاءً|Please|S’il vous plaît|S'il vous plaît)[،, ]+)+", "", text, flags=re.I)
+    for prefix, replacement in [
+        ('أريد منك أن تساعدني في كتابة ', 'اكتب '),
+        ('I would like you to help me write ', 'Write '),
+        ('Could you please help me write ', 'Write '),
+        ("Je voudrais que vous m'aidiez à rédiger ", 'Rédigez '),
+    ]:
+        if result.lower().startswith(prefix.lower()):
+            result=replacement+result[len(prefix):]
+            break
+    result=re.sub(r"[ ،,]+(?:وشكرًا لك مقدمًا|وشكرا لك مقدما|وشكرًا جزيلًا|thank you in advance|thanks in advance|merci d’avance|merci d'avance)[.!؟]?$", "", result, flags=re.I)
+    return result if result.strip() and len(result)<len(text) else text
+
+if __name__=='__main__':
+    text=sys.stdin.buffer.read().decode('utf-8')
+    sys.stdout.buffer.write(concise(text).encode('utf-8'))
+
+--- token-saver-ai/compact.py ---
+"""Small local previews of changed lines or selected source ranges."""
 import argparse
-import json
-import sys
-from itertools import groupby
-
-def dump(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-
-def pack(text):
-    lines = text.splitlines(keepends=True)
-    runs = [[line, sum(1 for _ in group)] for line, group in groupby(lines)]
-    candidates = [text, dump({"format":"TokenSaver runs v1","runs":runs})]
-    try:
-        rows = json.loads(text, object_pairs_hook=unique, parse_float=reject_number, parse_constant=reject_number)
-        if isinstance(rows,list) and rows and all(isinstance(r,dict) and r.keys()==rows[0].keys() for r in rows):
-            fields = list(rows[0])
-            constants = {k:rows[0][k] for k in fields if all(dump(r[k])==dump(rows[0][k]) for r in rows)}
-            fields = [k for k in fields if k not in constants]
-            matrix = [[r[k] for k in fields] for r in rows]
-            candidates += [dump({"format":"TokenSaver table v1","constants":constants,"fields":fields,"rows":matrix})]
-    except (ValueError, TypeError, RecursionError):
-        pass
-    return candidates
-
-def reject_number(value):
-    raise ValueError("non-integer JSON number")
-
-def unique(pairs):
-    obj = {}
-    for k,v in pairs:
-        if k in obj: raise ValueError("duplicate key")
-        obj[k] = v
-    return obj
-
-def unpack(text):
-    obj=json.loads(text)
-    if obj["format"]=="TokenSaver runs v1":
-        return "".join(line*n for line,n in obj["runs"])
-    if obj["format"]=="TokenSaver table v1":
-        return dump([{**obj["constants"],**dict(zip(obj["fields"],row))} for row in obj["rows"]])
-    raise ValueError("Unknown format")
-
-def choose(text,count=len,overhead=0):
-    candidates=pack(text)
-    best=min(candidates,key=count)
-    return best if count(best)+overhead<count(text) else text
-
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--unpack",action="store_true")
-    p.add_argument("--tokens",action="store_true")
-    p.add_argument("--overhead",type=int,default=0,help="additional token or character budget")
-    args=p.parse_args()
-    if args.overhead<0: p.error("overhead must be nonnegative")
-    count=len
-    if args.tokens:
-        import tiktoken
-        enc=tiktoken.get_encoding("o200k_base")
-        count=lambda s:len(enc.encode_ordinary(s))
-    # Preserve CRLF in run mode.
-    text=sys.stdin.buffer.read().decode("utf-8")
-    sys.stdout.buffer.write((unpack(text) if args.unpack else choose(text,count,args.overhead)).encode("utf-8"))
-if __name__=="__main__": main()
-
---- token-saver-ai/test_tools.py ---
-import json
-import subprocess
-import sys
-import unittest
+import difflib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-
-def run(name, *args, data=""):
-    return subprocess.run([sys.executable, str(ROOT/(name+".py")), *args],
-                          input=data, text=True, capture_output=True)
-
-class Tools(unittest.TestCase):
-    def test_symbol(self):
-        self.assertEqual(run("focus","auto","sum2",data="# test\ndef sum2(): pass").stdout.strip(),"2")
-
-    def test_duplicate(self):
-        self.assertIn("2 x",run("focus","auto","x",data="function x(){}\nfunction x(){}").stdout)
-
-    def test_error(self):
-        p=run("brief",sys.executable,"-c","print('noise'*500);print('fatal: test');exit(7)")
-        self.assertEqual(p.returncode,7)
-        self.assertIn("fatal: test",p.stdout)
-
-    def test_table(self):
-        rows=[{"example_column":i,"other_column":None} for i in range(25)]
-        result=json.loads(run("focus","table",data=json.dumps(rows)).stdout)
-        self.assertEqual([dict(zip(result["fields"],r)) for r in result["rows"]],rows)
-
---- token-saver-ai/test_measure.py ---
-import json
-from pathlib import Path
-import subprocess
-import sys
-import tempfile
-import unittest
-from measure import compare
-
-class Measurement(unittest.TestCase):
-    def test_empty(self):
-        self.assertIsNone(compare("", "new", len)["percent_saved"])
-
-    def test_growth(self):
-        self.assertEqual(compare("a", "abc", len)["percent_saved"], -200)
-
-    def test_arabic(self):
-        self.assertEqual(compare("سلام", "سل", len)["percent_saved"], 50)
-
-    def test_overhead(self):
-        with tempfile.TemporaryDirectory() as t:
-            paths = [Path(t)/str(i) for i in range(3)]
-            for f, s in zip(paths, ["12345", "12", "x"]):
-                f.write_text(s, encoding="utf-8")
-            result = subprocess.check_output([sys.executable, str(Path(__file__).with_name("measure.py")),
-                                              *paths[:2], "--overhead", paths[2]])
-            self.assertEqual(json.loads(result)["percent_saved"], 40)
-
---- token-saver-ai/test_compact.py ---
-import unittest
-import subprocess
-import sys
-from tempfile import TemporaryDirectory
-from pathlib import Path
-from compact import select
-
-class Compact(unittest.TestCase):
-    def test_overlap(self):
-        self.assertEqual(list(select(["a","ب","c"],["2-3","1-2"])),["1: a\n","2: ب\n","3: c\n"])
-    def test_gap(self):
-        self.assertIn("...\n",list(select(["a","b","c"],["1","3"])))
-    def test_bounds(self):
-        for r in ["0","2-1","4"]:
-            with self.assertRaises(ValueError):
-                list(select(["a","b"],[r]))
-    def test_diff(self):
-        with TemporaryDirectory() as tmp:
-            a,b=Path(tmp)/"a",Path(tmp)/"b"
-            a.write_text("unchanged\na")
-            b.write_text("unchanged\nb")
-            out=subprocess.check_output([sys.executable,str(Path(__file__).with_name("compact.py")),"diff",a,b,"-C","0"],text=True)
-            self.assertIn("-a\n+b",out)
-            self.assertNotIn("unchanged",out)
-
---- token-saver-ai/measure.py ---
-"""Compare text sizes without sending either input to a model."""
-import argparse
-import json
-from pathlib import Path
-
-def compare(before, after, count):
-    a, b = count(before), count(after)
-    return dict(before=a, after=b, saved=a-b,
-                percent_saved=round(100*(a-b)/a, 2) if a else None)
+def select(lines, specs):
+    intervals = []
+    for spec in specs:
+        first, _, last = spec.partition("-")
+        a, b = int(first), int(last or first)
+        if not 1 <= a <= b <= len(lines):
+            raise ValueError("Range outside file: " + spec)
+        intervals.append((a, b))
+    previous = 0
+    for a, b in sorted(intervals):
+        if previous and a > previous + 1:
+            yield "...\n"
+        for i in range(max(previous + 1, a), b + 1):
+            yield f"{i}: {lines[i-1].rstrip(chr(10))}\n"
+        previous = max(previous, b)
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("files", nargs="*", type=Path, help="two UTF-8 files, original then candidate")
-    p.add_argument("--tokens", action="store_true", help="use optional tiktoken o200k_base")
-    p.add_argument("--overhead", type=Path, help="extra instructions used only in the candidate")
-    args = p.parse_args()
-    if len(args.files) not in (0, 2):
-        p.error("provide two files or none for a demo")
+    subs = p.add_subparsers(required=True, dest="mode")
+    part = subs.add_parser("lines")
+    part.add_argument("file", type=Path)
+    part.add_argument("ranges", nargs="+")
+    diff = subs.add_parser("diff")
+    diff.add_argument("before", type=Path)
+    diff.add_argument("after", type=Path)
+    diff.add_argument("-C", type=int, default=2)
+    def read(path):
+        return path.read_text(encoding="utf-8").splitlines(True)
+    a = p.parse_args()
     try:
-        if args.files:
-            before, after = (f.read_text(encoding="utf-8") for f in args.files)
+        if a.mode == "lines":
+            output = select(read(a.file), a.ranges)
         else:
-            from focus import table, encode
-            before = encode([dict(workflow_name="بناء", run_number=i, passed=False, notes=None)
-                             for i in range(80)])
-            after = table(before)
-        overhead = args.overhead.read_text(encoding="utf-8") if args.overhead else ""
-    except (OSError, UnicodeError) as exc:
+            if a.C < 0:
+                p.error("Context must be nonnegative")
+            output = difflib.unified_diff(read(a.before), read(a.after), "before", "after", n=a.C)
+        for line in output:
+            print(line, end="" if line.endswith("\n") else "\n")
+    except (OSError, ValueError) as exc:
         p.error(str(exc))
-    count, unit = len, "characters"
-    if args.tokens:
-        try:
-            import tiktoken
-            codec = tiktoken.get_encoding("o200k_base")
-        except Exception:
-            p.error("Install tiktoken and make o200k_base available, or omit --tokens for characters")
-        count, unit = lambda s: len(codec.encode_ordinary(s)), "tokens (o200k_base)"
-    out = compare(before, after, count)
-    extra = count(overhead)
-    out["after"] += extra
-    out["saved"] -= extra
-    if out["before"]:
-        out["percent_saved"] = round(100*out["saved"]/out["before"], 2)
-    print(json.dumps(dict(unit=unit, demo=not args.files, overhead=extra, **out)))
-
 if __name__ == "__main__":
     main()
 
@@ -327,127 +252,122 @@ if __name__ == "__main__":
     except (ValueError, RecursionError):
         sys.exit("Cannot safely summarize input. Inspect the original.")
 
---- token-saver-ai/compact.py ---
-"""Small local previews of changed lines or selected source ranges."""
+--- token-saver-ai/lossless.py ---
+"""Reversible compression of repeated lines and uniform JSON objects.
+JSON whitespace and object member order are not preserved in table mode.
+"""
 import argparse
-import difflib
+import json
+import sys
+from itertools import groupby
+
+def dump(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+def pack(text):
+    lines = text.splitlines(keepends=True)
+    runs = [[line, sum(1 for _ in group)] for line, group in groupby(lines)]
+    candidates = [text, dump({"format":"TokenSaver runs v1","runs":runs})]
+    try:
+        rows = json.loads(text, object_pairs_hook=unique, parse_float=reject_number, parse_constant=reject_number)
+        if isinstance(rows,list) and rows and all(isinstance(r,dict) and r.keys()==rows[0].keys() for r in rows):
+            fields = list(rows[0])
+            constants = {k:rows[0][k] for k in fields if all(dump(r[k])==dump(rows[0][k]) for r in rows)}
+            fields = [k for k in fields if k not in constants]
+            matrix = [[r[k] for k in fields] for r in rows]
+            candidates += [dump({"format":"TokenSaver table v1","constants":constants,"fields":fields,"rows":matrix})]
+    except (ValueError, TypeError, RecursionError):
+        pass
+    return candidates
+
+def reject_number(value):
+    raise ValueError("non-integer JSON number")
+
+def unique(pairs):
+    obj = {}
+    for k,v in pairs:
+        if k in obj: raise ValueError("duplicate key")
+        obj[k] = v
+    return obj
+
+def unpack(text):
+    obj=json.loads(text)
+    if obj["format"]=="TokenSaver runs v1":
+        return "".join(line*n for line,n in obj["runs"])
+    if obj["format"]=="TokenSaver table v1":
+        return dump([{**obj["constants"],**dict(zip(obj["fields"],row))} for row in obj["rows"]])
+    raise ValueError("Unknown format")
+
+def choose(text,count=len,overhead=0):
+    candidates=pack(text)
+    best=min(candidates,key=count)
+    return best if count(best)+overhead<count(text) else text
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--unpack",action="store_true")
+    p.add_argument("--tokens",action="store_true")
+    p.add_argument("--overhead",type=int,default=0,help="additional token or character budget")
+    args=p.parse_args()
+    if args.overhead<0: p.error("overhead must be nonnegative")
+    count=len
+    if args.tokens:
+        import tiktoken
+        enc=tiktoken.get_encoding("o200k_base")
+        count=lambda s:len(enc.encode_ordinary(s))
+    # Preserve CRLF in run mode.
+    text=sys.stdin.buffer.read().decode("utf-8")
+    sys.stdout.buffer.write((unpack(text) if args.unpack else choose(text,count,args.overhead)).encode("utf-8"))
+if __name__=="__main__": main()
+
+--- token-saver-ai/measure.py ---
+"""Compare text sizes without sending either input to a model."""
+import argparse
+import json
 from pathlib import Path
 
-def select(lines, specs):
-    intervals = []
-    for spec in specs:
-        first, _, last = spec.partition("-")
-        a, b = int(first), int(last or first)
-        if not 1 <= a <= b <= len(lines):
-            raise ValueError("Range outside file: " + spec)
-        intervals.append((a, b))
-    previous = 0
-    for a, b in sorted(intervals):
-        if previous and a > previous + 1:
-            yield "...\n"
-        for i in range(max(previous + 1, a), b + 1):
-            yield f"{i}: {lines[i-1].rstrip(chr(10))}\n"
-        previous = max(previous, b)
+def compare(before, after, count):
+    a, b = count(before), count(after)
+    return dict(before=a, after=b, saved=a-b,
+                percent_saved=round(100*(a-b)/a, 2) if a else None)
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    subs = p.add_subparsers(required=True, dest="mode")
-    part = subs.add_parser("lines")
-    part.add_argument("file", type=Path)
-    part.add_argument("ranges", nargs="+")
-    diff = subs.add_parser("diff")
-    diff.add_argument("before", type=Path)
-    diff.add_argument("after", type=Path)
-    diff.add_argument("-C", type=int, default=2)
-    def read(path):
-        return path.read_text(encoding="utf-8").splitlines(True)
-    a = p.parse_args()
+    p.add_argument("files", nargs="*", type=Path, help="two UTF-8 files, original then candidate")
+    p.add_argument("--tokens", action="store_true", help="use optional tiktoken o200k_base")
+    p.add_argument("--overhead", type=Path, help="extra instructions used only in the candidate")
+    args = p.parse_args()
+    if len(args.files) not in (0, 2):
+        p.error("provide two files or none for a demo")
     try:
-        if a.mode == "lines":
-            output = select(read(a.file), a.ranges)
+        if args.files:
+            before, after = (f.read_text(encoding="utf-8") for f in args.files)
         else:
-            if a.C < 0:
-                p.error("Context must be nonnegative")
-            output = difflib.unified_diff(read(a.before), read(a.after), "before", "after", n=a.C)
-        for line in output:
-            print(line, end="" if line.endswith("\n") else "\n")
-    except (OSError, ValueError) as exc:
+            from focus import table, encode
+            before = encode([dict(workflow_name="بناء", run_number=i, passed=False, notes=None)
+                             for i in range(80)])
+            after = table(before)
+        overhead = args.overhead.read_text(encoding="utf-8") if args.overhead else ""
+    except (OSError, UnicodeError) as exc:
         p.error(str(exc))
+    count, unit = len, "characters"
+    if args.tokens:
+        try:
+            import tiktoken
+            codec = tiktoken.get_encoding("o200k_base")
+        except Exception:
+            p.error("Install tiktoken and make o200k_base available, or omit --tokens for characters")
+        count, unit = lambda s: len(codec.encode_ordinary(s)), "tokens (o200k_base)"
+    out = compare(before, after, count)
+    extra = count(overhead)
+    out["after"] += extra
+    out["saved"] -= extra
+    if out["before"]:
+        out["percent_saved"] = round(100*out["saved"]/out["before"], 2)
+    print(json.dumps(dict(unit=unit, demo=not args.files, overhead=extra, **out)))
+
 if __name__ == "__main__":
     main()
-
---- token-saver-ai/brief.py ---
-"""Keep short output intact and prioritize failures in long command logs."""
-import collections
-import re
-import subprocess
-import sys
-
-if len(sys.argv) < 2:
-    sys.exit("Usage: brief.py COMMAND [ARGS]")
-error = re.compile(r"error|fail|exception|not ok|fatal|assert|panic|traceback", re.I)
-warning = re.compile(r"warn|deprecated|skipped", re.I)
-ansi = re.compile(r"\x1b\[[0-9;]*m")
-tail = collections.deque(maxlen=5)
-groups = [{}, {}]
-small = []
-count = chars = matches = 0
-with subprocess.Popen(sys.argv[1:], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                      text=True, errors="replace") as proc:
-    for count, line in enumerate(proc.stdout, 1):
-        chars += len(line)
-        if chars <= 800:
-            small.append(line)
-        text = ansi.sub("", line).strip()
-        match = error.search(text)
-        group = groups[0] if match else groups[1]
-        match = match or warning.search(text)
-        left = max(0, match.start() - 80) if match and len(text) > 200 else 0
-        short = ("..." if left else "") + text[left:left+200]
-        if len(text) > left+200:
-            short += "..."
-        if match:
-            matches += 1
-            if short in group:
-                group[short][1] += 1
-            else:
-                # Retain first root causes and a rolling selection of late diagnostics.
-                if len(group) >= 8:
-                    del group[list(group)[4]]
-                group[short] = [count, 1]
-        tail.append((count, short))
-    code = proc.wait()
-if chars <= 800:
-    sys.stdout.write("".join(small))
-else:
-    seen = set()
-    shown = {}
-    for group in groups:
-        for value, (n, repeats) in group.items():
-            if len(shown) >= 10:
-                break
-            shown[n] = value + (f" [x{repeats}]" if repeats > 1 else "")
-            seen.add(value)
-    if code:
-        for n, value in tail:
-            if value and value not in seen:
-                shown[n] = value
-                seen.add(value)
-    for n, value in sorted(shown.items()):
-        print(f"{n} {value}")
-    print(f"exit={code} lines={count} diagnostic_lines={matches} shown={len(shown)}")
-sys.exit(code if code >= 0 else 128 - code)
-
---- token-saver-ai/SKILL.md ---
----
-name: token-saver-ai
-description: "Reduce chat and coding context while preserving facts and correctness."
----
-Answer directly; preserve constraints and expand when needed. For coding, follow project rules. Read relevant symbols, callers and diffs; widen as needed. For large repeated logs or uniform JSON, try lossless.py --tokens when available (otherwise character-based); keep original if no net savings. Use brief.py only for noisy checks; review omitted diagnostics before conclusions. Verify edits, tests and limitations.
-
---- token-saver-ai/references/deploy.md ---
-# Deployment checks
-Only monitor when relevant within the active task. Match provider, project, environment and source revision. Fetch status first. Reuse terminal results for that deployment ID. For pending builds respect Retry-After or back off from 15 to 60 seconds. Stop on terminal state or a concrete blocker. For failure request only failed steps first, expand as needed. Distinguish CI, preview, production and live verification. Check the intended URL and affected behavior safely when in scope. Never trigger a rebuild just to read status. No paid tools, persistent polling, scheduled jobs, production changes or redeploys without separate authorization.
 
 --- token-saver-ai/references/checks.md ---
 # Diagnosis and test selection
@@ -457,10 +377,129 @@ For verbose noninteractive commands use trusted bash .github/brief.sh COMMAND or
 
 Prefer brief.py for warning-heavy output. It passes short logs through and samples early and late errors before warnings. For expensive non-sensitive checks needing later detail, use BRIEF_KEEP=1 with the trusted project brief.sh instead. Inspect just matching lines and surrounding context from its temporary log before rerunning, then delete it. For GitHub runs reuse the same run and job IDs, filtering the retrieved result in memory. Never persist private output for reuse.
 
---- token-saver-ai/agents/openai.yaml ---
-interface:
-  display_name: "TokenSaver AI"
-  short_description: "Focused coding, compact logs and concise answers"
-  default_prompt: "Use $token-saver-ai to review the task and report concise verified results."
-policy:
-  allow_implicit_invocation: true
+--- token-saver-ai/references/deploy.md ---
+# Deployment checks
+Only monitor when relevant within the active task. Match provider, project, environment and source revision. Fetch status first. Reuse terminal results for that deployment ID. For pending builds respect Retry-After or back off from 15 to 60 seconds. Stop on terminal state or a concrete blocker. For failure request only failed steps first, expand as needed. Distinguish CI, preview, production and live verification. Check the intended URL and affected behavior safely when in scope. Never trigger a rebuild just to read status. No paid tools, persistent polling, scheduled jobs, production changes or redeploys without separate authorization.
+
+--- token-saver-ai/test_chat_compact.py ---
+import unittest
+from chat_compact import concise
+class ChatCompact(unittest.TestCase):
+    def test_simple(self):
+        self.assertEqual(concise('من فضلك، أريد منك أن تساعدني في كتابة رسالة من 3 أسطر دون ذكر الاسم، وشكرًا لك مقدمًا.'),'اكتب رسالة من 3 أسطر دون ذكر الاسم')
+        self.assertEqual(concise('Please, I would like you to help me write an email, thank you in advance.'),'Write an email')
+        self.assertEqual(concise("S'il vous plaît, Je voudrais que vous m'aidiez à rédiger un texte, merci d'avance."),'Rédigez un texte')
+    def test_protected(self):
+        for text in ['Please, translate "no"','Please, \nleave as is','Please, {x:1}','Please, `npm test`','لا تحذف 123','Please,']:
+            self.assertEqual(concise(text),text)
+    def test_negation(self):
+        self.assertEqual(concise('Please, do not remove 123'),'do not remove 123')
+
+--- token-saver-ai/test_compact.py ---
+import unittest
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from compact import select
+
+class Compact(unittest.TestCase):
+    def test_overlap(self):
+        self.assertEqual(list(select(["a","ب","c"],["2-3","1-2"])),["1: a\n","2: ب\n","3: c\n"])
+    def test_gap(self):
+        self.assertIn("...\n",list(select(["a","b","c"],["1","3"])))
+    def test_bounds(self):
+        for r in ["0","2-1","4"]:
+            with self.assertRaises(ValueError):
+                list(select(["a","b"],[r]))
+    def test_diff(self):
+        with TemporaryDirectory() as tmp:
+            a,b=Path(tmp)/"a",Path(tmp)/"b"
+            a.write_text("unchanged\na")
+            b.write_text("unchanged\nb")
+            out=subprocess.check_output([sys.executable,str(Path(__file__).with_name("compact.py")),"diff",a,b,"-C","0"],text=True)
+            self.assertIn("-a\n+b",out)
+            self.assertNotIn("unchanged",out)
+
+--- token-saver-ai/test_lossless.py ---
+import unittest,json
+from lossless import pack,unpack,choose
+class Lossless(unittest.TestCase):
+    def test_runs(self):
+        for i in range(60):
+            with self.subTest(i=i):
+                s=("خطأ / error / erreur "+str(i)+"\r\n")*100+"success\n"
+                self.assertEqual(unpack(pack(s)[1]),s)
+                self.assertEqual(choose(s,overhead=10),pack(s)[1])
+    def test_table(self):
+        for i in range(60):
+            with self.subTest(i=i):
+                rows=[{"name":"أحمد","passed":False,"number":j,"details":{"a":i,"b":None}} for j in range(50)]
+                s=json.dumps(rows,ensure_ascii=False)
+                self.assertEqual(json.loads(unpack(pack(s)[2])),rows)
+    def test_small(self):
+        for s in ('hi','مرحبا','bonjour','{"a":1}',"x\r\n","", "لا تحذف رقم 123"):
+            self.assertEqual(choose(s),s)
+    def test_duplicate(self):
+        self.assertEqual(len(pack('[{"x":1,"x":2}]')),2)
+    def test_overhead(self):
+        s="hello\n"*200
+        self.assertEqual(choose(s,overhead=len(s)),s)
+
+--- token-saver-ai/test_measure.py ---
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from measure import compare
+
+class Measurement(unittest.TestCase):
+    def test_empty(self):
+        self.assertIsNone(compare("", "new", len)["percent_saved"])
+
+    def test_growth(self):
+        self.assertEqual(compare("a", "abc", len)["percent_saved"], -200)
+
+    def test_arabic(self):
+        self.assertEqual(compare("سلام", "سل", len)["percent_saved"], 50)
+
+    def test_overhead(self):
+        with tempfile.TemporaryDirectory() as t:
+            paths = [Path(t)/str(i) for i in range(3)]
+            for f, s in zip(paths, ["12345", "12", "x"]):
+                f.write_text(s, encoding="utf-8")
+            result = subprocess.check_output([sys.executable, str(Path(__file__).with_name("measure.py")),
+                                              *paths[:2], "--overhead", paths[2]])
+            self.assertEqual(json.loads(result)["percent_saved"], 40)
+
+--- token-saver-ai/test_tools.py ---
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+def run(name, *args, data=""):
+    return subprocess.run([sys.executable, str(ROOT/(name+".py")), *args],
+                          input=data, text=True, capture_output=True)
+
+class Tools(unittest.TestCase):
+    def test_symbol(self):
+        self.assertEqual(run("focus","auto","sum2",data="# test\ndef sum2(): pass").stdout.strip(),"2")
+
+    def test_duplicate(self):
+        self.assertIn("2 x",run("focus","auto","x",data="function x(){}\nfunction x(){}").stdout)
+
+    def test_error(self):
+        p=run("brief",sys.executable,"-c","print('noise'*500);print('fatal: test');exit(7)")
+        self.assertEqual(p.returncode,7)
+        self.assertIn("fatal: test",p.stdout)
+
+    def test_table(self):
+        rows=[{"example_column":i,"other_column":None} for i in range(25)]
+        result=json.loads(run("focus","table",data=json.dumps(rows)).stdout)
+        self.assertEqual([dict(zip(result["fields"],r)) for r in result["rows"]],rows)
