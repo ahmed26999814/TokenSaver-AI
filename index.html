@@ -37,12 +37,12 @@
     #help{border:1px solid var(--line);background:#fff;border-radius:18px;padding:16px 17px;margin-top:14px;font-size:14px}
     #help strong{font-size:15px}
     #help p{margin:5px 0 12px;color:#42564b}
-    #help a{display:block;text-align:center;text-decoration:none;background:#e6efe7;border-radius:12px;padding:10px 12px;color:var(--ink);font-weight:700;min-height:44px}
+    #help a,#help button{display:block;text-align:center;text-decoration:none;background:#e6efe7;border-radius:12px;padding:10px 12px;color:var(--ink);font-weight:700;min-height:44px;border:0;font:inherit;cursor:pointer;width:100%;margin:6px 0}
     textarea{display:block;background:#f6f7f3;border:1px solid var(--line);font:14px/1.5 system-ui;resize:vertical;color:var(--ink);width:100%;border-radius:10px;padding:10px;margin:0 0 12px}
     [hidden]{display:none!important}
     @media(max-height:610px){body{align-items:flex-start}.intro{margin:22px 0}.brand img{width:34px;height:34px}main{padding-top:20px}}
     @media(prefers-reduced-motion:reduce){.choice{transition:none}}
-    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e2eee5;--muted:#a7b6ac;--paper:#14231e;--line:#3d5147;--green:#274d3d}.choice,#help{background:#20362a;color:var(--ink)}.choice-sub,footer,#help p{color:#a7b6ac}#help a{background:#334b3c;color:var(--ink)}textarea{background:#192a22;color:var(--ink)}}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e2eee5;--muted:#a7b6ac;--paper:#14231e;--line:#3d5147;--green:#274d3d}.choice,#help{background:#20362a;color:var(--ink)}.choice-sub,footer,#help p{color:#a7b6ac}#help a,#help button{background:#334b3c;color:var(--ink)}textarea{background:#192a22;color:var(--ink)}}
   </style>
 </head>
 <body>
@@ -50,17 +50,17 @@
   <div class="brand" dir="ltr"><img src="icon-192.png" alt=""><span>TokenSaver AI</span></div>
   <div class="intro">
     <h1>محادثات أخف.<br>بكل بساطة.</h1>
-    <p>اختر مساعدك لتثبيت مهارة TokenSaver AI وأدواتها البرمجية.</p>
+    <p>اختر مساعدك لإرسال ملف المهارة ورسالة التثبيت.</p>
   </div>
   <div class="choices">
-    <a class="choice" id="gpt" href="token-saver-ai.zip" download aria-label="تنزيل مهارة ChatGPT">
+    <a class="choice" id="gpt" href="token-saver-ai.zip" download aria-label="إرسال مهارة ChatGPT">
       <span class="mark" aria-hidden="true" dir="ltr">GPT</span>
-      <span class="choice-text"><bdi class="choice-name">ChatGPT</bdi><span class="choice-sub">تثبيت المهارة · تنزيل ZIP</span></span>
+      <span class="choice-text"><bdi class="choice-name">ChatGPT</bdi><span class="choice-sub">إرسال المهارة للتثبيت</span></span>
       <span class="arrow" aria-hidden="true">←</span>
     </a>
-    <a class="choice" id="claude" href="token-saver-ai.zip" download aria-label="تنزيل مهارة Claude">
+    <a class="choice" id="claude" href="token-saver-ai.zip" download aria-label="إرسال مهارة Claude">
       <span class="mark" aria-hidden="true">C</span>
-      <span class="choice-text"><bdi class="choice-name">Claude</bdi><span class="choice-sub">تثبيت المهارة · تنزيل ZIP</span></span>
+      <span class="choice-text"><bdi class="choice-name">Claude</bdi><span class="choice-sub">إرسال المهارة للتثبيت</span></span>
       <span class="arrow" aria-hidden="true">←</span>
     </a>
   </div>
@@ -68,7 +68,10 @@
     <strong id="status"></strong>
     <p id="steps"></p>
     
-    <a id="openSetup" target="_blank" rel="noopener"></a><a href="tools.html" style="margin-top:8px;background:transparent;border:1px solid var(--line)">استخدام الأداة مجانًا دون تثبيت</a>
+    <button id="shareAgain" type="button" hidden>إرسال الملف والرسالة</button>
+    <div id="fallback" hidden><a href="token-saver-ai.zip" download>تنزيل ملف المهارة</a>
+    <button id="copyMessage" type="button">نسخ رسالة التثبيت</button><textarea id="message" hidden readonly rows="5" aria-label="رسالة التثبيت"></textarea>
+    <a id="openSetup" target="_blank" rel="noopener"></a></div><a href="tools.html" style="margin-top:8px;background:transparent;border:1px solid var(--line)">استخدام الأداة مجانًا دون تثبيت</a>
   </section>
   <footer>مجاني · بدون تسجيل في الأداة</footer>
 </main>
@@ -76,16 +79,44 @@
 <script>
 const $=id=>document.getElementById(id);
 const apps={
-  gpt:{name:'ChatGPT',url:'https://chatgpt.com/',steps:'افتح ChatGPT ← Plugins ← Skills ← Add ← Upload from your computer. اختر ملف token-saver-ai.zip. يتطلب حسابًا يدعم المهارات.'},
-  claude:{name:'Claude',url:'https://claude.ai/plugins',steps:'افتح Plugins ← Add ← Upload plugin. اختر ملف token-saver-ai.zip. إذا ظهرت Customize ← Skills، استخدم Upload a skill.'}
+ gpt:{name:'ChatGPT',url:'https://chatgpt.com/',steps:'إذا لم تتم المشاركة، نزّل الملف وأرفقه في محادثة جديدة. لتثبيت المهارة يدويًا: Plugins ← Skills ← Add ← Upload.'},
+ claude:{name:'Claude',url:'https://claude.ai/',steps:'إذا لم تتم المشاركة، نزّل الملف وأرفقه في محادثة جديدة. للتثبيت اليدوي: Plugins ← Add ← Upload plugin، أو Customize ← Skills.'}
 };
-for(const [id,app] of Object.entries(apps)){
-  $(id).addEventListener('click',()=>{
-    $('help').hidden=false;$('steps').textContent=app.steps;
-    $('openSetup').href=app.url;$('openSetup').textContent='فتح '+app.name+' للتثبيت';
-    $('status').textContent='حمّل الملف ثم أضفه إلى المهارات';
-  });
+let selected,skillFile,loading=true,sharing=false;
+const makeMessage=app=>`هذا ملف مهارة TokenSaver AI الكامل لـ ${app.name}، وفيه SKILL.md وسكربتات ضغط التوكنات والبحث البرمجي. افحص الملف ومحتواه، وإذا كانت ميزة تثبيت المهارات متاحة لحسابي، استورد المهارة كاملة باستخدام طريقة التثبيت الرسمية وفعّلها حيثما تدعم المنصة ذلك. اطلب التأكيد إن لزم. استخدم الأدوات عند الحاجة مع الحفاظ على الدقة والاختبارات. إذا لم تكن لديك صلاحية التثبيت، أخبرني بالخطوة اللازمة بوضوح، ولا تدّعِ تثبيتها.`;
+fetch('./token-saver-ai.zip').then(r=>{if(!r.ok)throw Error('download');return r.blob()}).then(blob=>{skillFile=new File([blob],'token-saver-ai.zip',{type:'application/zip'})}).catch(()=>{}).finally(()=>{loading=false;if(selected&&$('shareAgain').hidden===false)$('status').textContent=skillFile?'الملف جاهز للمشاركة':'تعذّر تجهيز الملف، استخدم التنزيل المباشر'});
+function showFallback(app,status){
+ $('shareAgain').hidden=true;$('fallback').hidden=false;$('status').textContent=status;$('steps').textContent=app.steps;
 }
+async function shareSkill(app){
+ if(sharing)return;
+ selected=app;$('help').hidden=false;$('fallback').hidden=true;$('shareAgain').hidden=true;$('message').hidden=true;
+ $('openSetup').href=app.url;$('openSetup').textContent='فتح '+app.name;
+ $('steps').textContent='اختر '+app.name+' من قائمة المشاركة، ثم أرسل الملف والرسالة داخل المحادثة.';
+ if(loading){$('status').textContent='جارٍ تجهيز الملف. اضغط إرسال بعد اكتمال التحميل.';$('shareAgain').hidden=false;return}
+ const data={title:'TokenSaver AI',text:makeMessage(app),files:skillFile?[skillFile]:[]};
+ if(!skillFile||!navigator.share||!navigator.canShare||!navigator.canShare({files:data.files})){
+  showFallback(app,'هذا المتصفح لا يدعم إرسال ZIP مباشرة.');return;
+ }
+ sharing=true;
+ try{
+  await navigator.share(data);
+  $('status').textContent='تمت المشاركة. تابع داخل التطبيق للتثبيت.';
+  $('steps').textContent='إذا لم يظهر الملف أو الرسالة في المساعد، استخدم الخطوات البديلة أدناه.';
+  $('fallback').hidden=false;
+ }catch(e){
+  if(e.name==='AbortError'){$('status').textContent='أُلغي الإرسال.';$('shareAgain').hidden=false;$('fallback').hidden=false}
+  else showFallback(app,'تعذرت مشاركة الملف مباشرة.');
+ }finally{sharing=false}
+}
+for(const [id,app] of Object.entries(apps))$(id).addEventListener('click',e=>{e.preventDefault();shareSkill(app)});
+$('shareAgain').onclick=()=>{if(selected)shareSkill(selected)};
+$('copyMessage').onclick=async()=>{
+ if(!selected)return;
+ const text=makeMessage(selected);
+ try{await navigator.clipboard.writeText(text);$('status').textContent='تم نسخ رسالة التثبيت؛ ألصقها مع الملف.'}
+ catch{const box=$('message');box.value=text;box.hidden=false;box.focus();box.select()}
+};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
